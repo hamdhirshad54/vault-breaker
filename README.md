@@ -43,3 +43,14 @@ git merge feature/virtual-identity
 git merge feature/event-system
 ```
 If Git initialized with `master`, use `master` instead of `main`. This is a coursework prototype, not production-ready.
+
+
+## Google Authenticator-compatible two-step verification
+- Login first checks the agent codename and password.
+- The first successful login requires the agent to enrol an authenticator app.
+- The setup page generates a QR code that can be scanned in Google Authenticator. A manual setup key remains available as a fallback. The QR code uses the qrcodejs library loaded from a CDN, so the setup page needs an internet connection to load that library.
+- The agent confirms setup with a six-digit code. Subsequent logins require a fresh six-digit code.
+- TOTP is implemented locally in `includes/totp.php` using RFC 6238 / HMAC-SHA1. There is no Google authentication API call; Google Authenticator is a client app that supports the TOTP standard.
+- Fresh database installs: import the updated `database/vault_breaker.sql`.
+- Existing databases: run `database/add_google_authenticator.sql` once in phpMyAdmin.
+- Keep `config/database.php` local; `.gitignore` excludes it from Git.
